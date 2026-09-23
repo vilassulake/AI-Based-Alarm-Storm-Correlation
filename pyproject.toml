@@ -1,0 +1,9 @@
+[project]
+name = "stormbreaker"
+version = "0.1.0"
+description = "Agentic root-cause analysis for telecom alarm storms"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: stormbreaker-config
+data:
+  STORMBREAKER_LLM_PROVIDER: anthropic
+  STORMBREAKER_NEO4J_URI: bolt://neo4j:7687
+  STORMBREAKER_NEO4J_USER: neo4j
+  STORMBREAKER_MAX_AGENT_STEPS: "14"

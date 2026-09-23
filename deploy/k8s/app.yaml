@@ -1,0 +1,52 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: stormbreaker
+  labels: {app: stormbreaker}
+spec:
+  replicas: 2
+  selector:
+    matchLabels: {app: stormbreaker}
+  template:
+    metadata:
+      labels: {app: stormbreaker}
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+      containers:
+        - name: stormbreaker
+          image: stormbreaker:0.1.0
+          ports:
+            - {name: http, containerPort: 8000}
+          envFrom:
+            - configMapRef: {name: stormbreaker-config}
+          env:
+            - name: STORMBREAKER_NEO4J_PASSWORD
+              valueFrom:
+                secretKeyRef: {name: stormbreaker-secrets, key: neo4j-password}
+            - name: ANTHROPIC_API_KEY
+              valueFrom:
+                secretKeyRef: {name: stormbreaker-secrets, key: anthropic-api-key, optional: true}
+          resources:
+            requests: {cpu: 200m, memory: 256Mi}
+            limits: {memory: 768Mi}
+          readinessProbe:
+            httpGet: {path: /api/health, port: http}
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: {path: /api/health, port: http}
+            initialDelaySeconds: 60
+            periodSeconds: 20
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities: {drop: [ALL]}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: stormbreaker
+spec:
+  selector: {app: stormbreaker}
+  ports:
+    - {name: http, port: 80, targetPort: http}

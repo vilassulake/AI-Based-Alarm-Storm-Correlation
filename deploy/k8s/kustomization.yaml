@@ -1,0 +1,10 @@
+# kubectl apply -f deploy/k8s/secret.yaml -n stormbreaker   (after creating it from the example)
+# kubectl apply -k deploy/k8s
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: stormbreaker
+resources:
+  - namespace.yaml
+  - configmap.yaml
+  - neo4j.yaml
+  - app.yaml

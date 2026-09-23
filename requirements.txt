@@ -1,0 +1,8 @@
+fastapi>=0.110
+uvicorn[standard]>=0.29
+pydantic-settings>=2.2
+langgraph>=0.2
+langchain-core>=0.3
+langchain-anthropic>=0.3
+langchain-aws>=0.2
+neo4j>=5.20

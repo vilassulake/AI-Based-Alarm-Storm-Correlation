@@ -1,0 +1,34 @@
+# docker compose up --build
+#   Console:        http://localhost:8000
+#   Neo4j Browser:  http://localhost:7474  (neo4j / stormbreaker123)
+services:
+  neo4j:
+    image: neo4j:5
+    environment:
+      NEO4J_AUTH: neo4j/stormbreaker123
+    ports: ["7474:7474", "7687:7687"]
+    volumes: [neo4j-data:/data]
+    healthcheck:
+      test: ["CMD-SHELL", "cypher-shell -u neo4j -p stormbreaker123 'RETURN 1' || exit 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  stormbreaker:
+    build: .
+    ports: ["8000:8000"]
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      STORMBREAKER_NEO4J_URI: bolt://neo4j:7687
+      STORMBREAKER_NEO4J_PASSWORD: stormbreaker123
+      # Ollama running on your own machine (free local LLM)
+      STORMBREAKER_OLLAMA_URL: http://host.docker.internal:11434
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    depends_on:
+      neo4j:
+        condition: service_healthy
+
+volumes:
+  neo4j-data:
